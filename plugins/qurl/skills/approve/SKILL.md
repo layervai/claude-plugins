@@ -125,5 +125,5 @@ an hour): stop and say how long to wait.
 
 Report who was approved or denied and how to undo it (`/qurl:access`). On a
 conflict (exit code 7), list again and use the current version; never invent
-or increment one. If `qurl version` is older than 3.4.1, or `qurl access` is an
-unknown command, upgrade the CLI as the skill's setup says.
+or increment one. If the CLI is missing, `qurl --version` is older than 3.4.1, or `qurl access` is an
+unknown command, stop and direct the user to the plugin README. Never install or upgrade the CLI.
