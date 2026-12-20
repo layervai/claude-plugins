@@ -33,12 +33,11 @@ question or a failed step.
 
 ## Steps
 
-1. Check the CLI. `qurl version` must be 3.4.1 or newer (an older CLI can
-   publish a resource that anyone with its address can open), and the private
-   modes need a release that has them: `qurl publish --help` lists `--access`,
+1. Check that `qurl --version` reports 4.0.0 or later. Never publish with
+   an old CLI. Check that `qurl publish --help` lists `--name` and `--access`,
    and `qurl access --help` and `qurl preview set --help` succeed. If not,
-   install or upgrade as the skill's setup says and check again; a version
-   number alone proves nothing. No account, API key, login or signup is
+   stop and direct the user to the plugin README. Never install or upgrade
+   the CLI. Repeat the checks after the user finishes. No account, API key, login or signup is
    needed: never ask for one.
 2. Find the app's local address (the address the dev server printed, or what
    is listening). If nothing is running, start it or ask.

@@ -71,22 +71,18 @@ __Choose the link before you publish__
 
 Serve just that file on 127.0.0.1 with the short Python server below, publish it with `qurl publish`, then make the link that matches who should get it: a reusable link for a set time, or one that opens once. Recipients need only a browser, and nothing is uploaded. Keep your computer awake and the server running until the link expires.
 
-1. ### Install the qURL CLI  
-On macOS, install it with Homebrew. On Linux and Windows, download the package for your platform from the latest release; the CLI page lists each one. For commands with --name, qurl --version must print 4.0.0 or later. Update an older CLI before copying those commands. Nothing asks you to sign up.  
-```  
-brew install layervai/tap/qurl
-brew upgrade qurl
-qurl --version
-```
+1. ### Confirm the prerequisite
+Use an existing qURL CLI. If it is missing or too old, stop and refer the user to the plugin README. Never install or upgrade it.
+
 2. ### Check which qurl your shell runs  
-This recipe needs qurl 4.3.0 or later: earlier releases cannot make a link that more than one person can open, and releases before 4.0.0 have no --name flag, which the service now requires. If the version is older, update it and run the three lines again.  
+This recipe needs qurl 4.3.0 or later: earlier releases cannot make a link that more than one person can open, and releases before 4.0.0 have no --name flag, which the service now requires. Repeat these checks after the user updates the CLI.
 ```  
 command -v qurl
 qurl --version
 qurl share --help | grep -e --one-time-use
 ```
 
-**Check:** qurl --version prints 4.3.0 or later, and the last command prints the --one-time-use line of the help. If command -v prints a path you did not just install, an older qurl comes first on your PATH.
+**Check:** qurl --version prints 4.3.0 or later, and the last command prints the --one-time-use line of the help. If command -v prints an unexpected path, an older qurl comes first on your PATH.
 3. ### Serve only that file, in its own terminal  
 qurl shares an HTTP address, not a path on disk, so the file needs a server. Run these in the folder that holds the file; the first line downloads a short Python script, which you can read before you start it. It listens on 127.0.0.1 only, so nothing on your network can reach it, and answers with the file at / and /report.pdf, under its own name. Every other path is a 404, including the files beside it and dotfiles. It reads the file on every request: to send a fixed version of a file you are still editing, copy it and serve the copy. Leave it running until you stop sharing; Ctrl+C stops it.  
 [Read serve-one-file.py →](https://layerv.ai/tools/serve-one-file.py)  
@@ -195,7 +191,7 @@ __Link expiry and session length are different__
 __Troubleshooting__
 | If you see                                                                           | Do this                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| publish fails with “Name Required (HTTP 400)”, and qurl publish --help has no --name | The qurl your shell runs is older than 4.0.0\. On macOS run brew update, then brew upgrade qurl; elsewhere install the latest release. Then run command -v qurl and qurl --version again: an older copy earlier on your PATH keeps answering until you remove it. |
+| publish fails with “Name Required (HTTP 400)”, and qurl publish --help has no --name | The qurl your shell runs is older than 4.0.0\. Refer the user to the plugin README and wait for them to update the CLI. Then run command -v qurl and qurl --version again: an older copy earlier on your PATH keeps answering until you remove it. |
 | share says “--one-time-use requires --not-before and --expires-at”                   | A reusable link has to be a scheduled one. Use the two-line command that sets START and END.                                                                                                                                                                      |
 
 __More troubleshooting__

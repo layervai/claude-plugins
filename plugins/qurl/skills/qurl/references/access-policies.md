@@ -23,12 +23,9 @@ access, use review. Never make a private share public to avoid a failed step.
 
 ## Remember future sharing
 
-Install or update the CLI now using the main skill, and check its policy
-commands. Report saved instructions and whether policy support is available.
+Check the existing CLI as described in §2 of the main skill. Never install
+or upgrade it. Report the saved instructions and policy support separately.
 Do not save the legacy Flow A note for new shares.
-Finish installation now, or ask for approval now if your tool requires it.
-Do not postpone installation until the first share or claim it is installed
-without checking it.
 
 When the user asks you to remember how to share future apps, save this note
 in a qurl-workflow.md memory reference linked from the index; for Codex,
@@ -54,10 +51,18 @@ Repair missing or shortened rules. A summary must not replace this note.
 
 
 
+## Forget the saved workflow
+
+Only when the user explicitly asks to forget the qURL workflow, remove
+`qurl-workflow.md` and its link in the memory index. Preserve all other
+memory and app records. If the file contains unrelated content, stop and
+ask the user before changing it. Check that both the file and the link
+are gone. Report anything you could not remove or verify.
+
 ## Publisher
 
 Check `qurl publish --help` for `--access` and `qurl access --help` for the
-owner operations. If they are absent, update the CLI using the main skill.
+owner operations. If they are absent, stop and refer the user to the plugin README.
 If the current service still refuses the policy, stop and report that the
 private flow is not available on that deployment. Do not use `--allow-requests`
 as a fallback. This feature must stay off until the admission readers and
@@ -121,7 +126,7 @@ Invite-only resources must offer strangers no request-access action.
 
 ### Optional Stripe payments
 
-Check `qurl --version` and update if it is older than 4.1.0. From the device
+Check `qurl --version` and stop if it is older than 4.1.0. Ask the user to update it first. From the device
 that published the app, run
 `qurl payments setup` with the full CRID and the publisher’s chosen price in
 USD. A LayerV account is optional for this flow. If prompted, the publisher

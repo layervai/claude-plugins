@@ -9,9 +9,43 @@ commands in a Claude Code session:
 /plugin install qurl@layerv
 ```
 
-Then ask Claude to share what you're working on ("share my app with
-ana@example.com"), or use the commands below. The first time it shares, Claude
-installs the `qurl` CLI for you.
+## Install or update the CLI yourself
+
+Claude can use the qURL CLI but cannot install or update it. If you already
+have a compatible CLI, skip this step. For publishing, use 4.0.0 or later.
+The file guide requires 4.3.0 or later.
+
+**macOS and Linux** — Run this block yourself in a terminal. It removes
+group and other write access from the four directories listed in the
+`chmod` command. It downloads and runs LayerV's installer over HTTPS.
+The installer checks the binary against the release checksums.
+
+```bash
+(umask 022 && mkdir -p "$HOME/.local/bin" "$HOME/.local/state" "$HOME/.config") &&
+  chmod go-w "$HOME/.local" "$HOME/.local/bin" "$HOME/.local/state" "$HOME/.config" &&
+  installer=$(mktemp) &&
+  curl -fsSL --retry 3 --proto '=https' -o "$installer" \
+    https://raw.githubusercontent.com/layervai/qurl-integrations/main/scripts/install.sh &&
+  INSTALL_DIR="$HOME/.local/bin" sh "$installer" &&
+  rm -f "$installer" &&
+  export PATH="$HOME/.local/bin:$PATH" &&
+  qurl --version
+```
+
+**Windows** — Download the [latest release](https://github.com/layervai/qurl-integrations/releases/latest)
+for your CPU. Extract `qurl.exe` and add its folder to your user `PATH`.
+
+Check `qurl --version` in the terminal where you start Claude Code. If needed,
+add `~/.local/bin` to your shell profile and restart Claude Code.
+Then ask Claude to share your app with a named recipient.
+
+## Remove the optional workflow note
+
+Claude saves this note only if you ask. To remove it, ask Claude to
+“forget the saved qURL workflow.” You can also delete only the
+`qurl-workflow.md` note and its link in the memory index yourself.
+Preserve other memory and app records. Verify that both the note and
+the link are gone. You do not need the CLI to remove the note.
 
 ## What it adds
 
@@ -51,7 +85,7 @@ marketplaces don't update on their own by default: run
 
 `skills/qurl/SKILL.md` is a copy of the skill served at
 <https://layerv.ai/skills/qurl/SKILL.md>, with the reviewed `scripts/directory-skill.patch` applied. The patch removes
-runtime instruction downloads for directory compliance. The served file is the
+runtime instruction downloads and CLI installation steps. It adds instructions for removing the saved note. The served file is the
 source of truth: never edit the copy here. The `check` workflow compares the two every day
 and fails while they differ. To
 update it:
@@ -87,11 +121,11 @@ Any other change to the plugin's files also needs a new version to reach people.
 ## Requirements and data handling
 
 Sharing a local app requires local command execution on the computer running
-that app. The plugin installs the qURL CLI from LayerV's official GitHub
-release when needed. The computer and app must stay running while shared.
+that app. You install the CLI yourself. The computer and app must stay running while shared.
 A cloud session cannot reach an app on your computer through this plugin alone.
 
-The main skill and its private policy reference are bundled. Updates to those instructions arrive through plugin releases; the installed
+The plugin bundles the main skill, private policy reference and file guide.
+The file guide uses a separate Python server script for local file sharing. Updates to those instructions arrive through plugin releases; the installed
 plugin does not download behavioral instructions at runtime. CLI setup
 downloads the official installer from `raw.githubusercontent.com/layervai/`
 and release binaries and checksums from `github.com/layervai/qurl-integrations`.

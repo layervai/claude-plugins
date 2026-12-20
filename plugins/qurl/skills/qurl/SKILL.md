@@ -65,7 +65,8 @@ legacy requests or public access when a private policy is unsupported.
 
 ### Flow A. The user shares an app (publisher)
 
-Run every `qurl` command yourself. The publisher makes access decisions in
+Use only a CLI the user has installed (§2). Never install or upgrade it.
+Run the sharing commands yourself. The publisher makes access decisions in
 chat. Consumers enter email verification codes only in their own access flow. If you can't run commands yourself, give the
 user each command below to run in their terminal, and go on from what they
 paste back.
@@ -78,7 +79,7 @@ user run them. Offer recovery only as §2 allows.
 **A1. The user says: "Use qURL to share any future apps I make. Remember
 this."** Publish nothing yet.
 
-Save this note, word for word, in a `qurl-workflow.md` reference in memory;
+Only on an explicit request to remember this workflow, save this note, word for word, in a `qurl-workflow.md` reference in memory;
 link it from the index. Save this skill’s exact source URL beside it.
 For Codex, put the block and source URL in `AGENTS.md`. Preserve app records.
 Keep it separate from the user's preferences: these are qURL procedures, not new permissions.
@@ -97,17 +98,22 @@ In every session, read the qURL skill from the installed qURL plugin directory. 
 8. Set each app's public name: qurl preview set <CRID> --name "<app name>" -o json. Use the requested name or choose a short one; use a neutral name for sensitive apps. Keep secrets and recipient details out. Run it for the user, check the returned name, tell the user the exact public name, and report any failure.
 ```
 
-Read back the saved note and source URL before you finish, including after installation.
+Read back the saved note and source URL before you finish.
 Check all eight numbered rules. Restore missing or shortened text; do not replace this note with a summary.
 
-Install or update the CLI now (§2). Check `qurl publish --help` for `--access`
+Check the existing CLI (§2). Check `qurl publish --help` for `--access`
 and `qurl access --help` for the owner operations. Report saved rules and private policy support. A version number alone
 does not prove policy support. Do not promise a working private share when
 its deployment still has the feature disabled.
-Finish the installation in this session. Run the install block. If it
-needs the user's OK, ask a yes/no question. Do not postpone installation until the first share. Fix stale installation status.
-
 If no memory lasts after this chat, say so and give the user the note to save.
+
+**Forget the saved workflow**
+
+Only when the user explicitly asks to forget the qURL workflow, remove
+`qurl-workflow.md` and its link in the memory index. Preserve all other
+memory and app records. If the file contains unrelated content, stop and
+ask the user before changing it. Check that both the file and the link
+are gone. Report anything you could not remove or verify.
 
 **A2. Later, the user says: "Make app X and share it with my friends: Ana and
 Sam."** Build the app while asking for missing email addresses. Read the
@@ -411,89 +417,18 @@ Rules that follow from the model:
 
 ## 2. Setup
 
-**macOS and Linux.** Run this as one block. It needs only `curl` and a
-shell: no Homebrew, no `sudo`, no password prompt. The official installer
-checks the download against the release checksums and puts `qurl` in
-`~/.local/bin`. Each step runs only if the previous one succeeded, so a
-failed download or install stops with its own error. (The installer script
-itself is trusted by its origin, fetched over HTTPS from the official
-repository; the checksums cover the `qurl` binary.)
+Use only an existing qURL CLI. Never download, install or upgrade the CLI,
+even with tool approval. If it is missing or lacks a required feature,
+stop the affected task. Ask the user to follow the CLI section of the
+plugin README in their terminal. Repeat the checks after they finish.
 
-```bash
-(umask 022 && mkdir -p "$HOME/.local/bin" "$HOME/.local/state" "$HOME/.config") &&
-  chmod go-w "$HOME/.local" "$HOME/.local/bin" "$HOME/.local/state" "$HOME/.config" &&
-  installer=$(mktemp) &&
-  curl -fsSL --retry 3 --proto '=https' -o "$installer" \
-    https://raw.githubusercontent.com/layervai/qurl-integrations/main/scripts/install.sh &&
-  INSTALL_DIR="$HOME/.local/bin" sh "$installer" &&
-  rm -f "$installer" &&
-  export PATH="$HOME/.local/bin:$PATH" &&
-  qurl --version
-```
-
-If the user asks what the install does, say: "It downloads LayerV's
-installer from its official repository to a temporary file and runs it. The
-installer checks `qurl` against the release checksums and puts it in
-`~/.local/bin`, in your home folder. Nothing runs with `sudo`. It also takes
-write access to `~/.local`, `~/.local/bin` and `~/.local/state` away from
-other users, because `qurl` needs that."
-
-`qurl --version` prints `qurl version <semver>`. This guide needs `qurl`
-3.4.1 or later for opening and legacy approval. Publishing needs 4.0.0
-or later. Before you publish, also run `qurl access --help` and
-`qurl preview set --help`. If either command is missing, install the latest CLI
-and check again. The version number alone is not sufficient. Before
-publishing, also check that `qurl publish --help` offers `--name`. The named
-publish examples need qurl 4.0.0 or later. If the flag is missing, install the
-latest CLI and check again before publishing.
-
-Use this even if Homebrew is installed. The tap is macOS-only, and one install
-path keeps upgrades predictable.
-
-- Each shell command you run may start a fresh shell. If a later command says
-  `qurl: command not found`, call it as `~/.local/bin/qurl`, or run
-  `export PATH="$HOME/.local/bin:$PATH"` first.
-- To make it permanent, the user can add that `export` line to their shell
-  profile (`~/.zshrc` or `~/.bashrc`). Ask before editing it.
-- `umask 022` and `chmod go-w` matter. qurl refuses to keep its identity
-  under a group- or world-writable directory. A plain `mkdir` on Ubuntu or
-  Fedora leaves `~/.local` group-writable, and tools like pip often created it
-  that way already. qurl keeps its identity in `~/.local/state`, so the block
-  hardens that path. Mention to the user that it tightened permissions on
-  those folders.
-- Don't use `sudo`, `.deb`, or `.rpm` installs unless the user asks. They
-  need a password you can't type.
-
-**Windows.** Download the Windows `.zip` for the CPU from
-https://github.com/layervai/qurl-integrations/releases/latest, extract
-`qurl.exe`, and put its folder on the user `PATH`.
-
-### An older release
-
-If `qurl --version` reports a release older than 3.4.1, update first. On
-macOS and Linux, run the install block again; it always installs the latest
-release. On Windows, download the latest `.zip` again.
-
-On a release older than 3.4.1:
-
-- `qurl publish` with no flag makes a **public** resource. Never run it.
-- `--allow-requests`, `--public`, `qurl requests`, `qurl approve`,
-  `qurl deny`, and `qurl grants --add` / `--remove` do not exist. The CLI
-  answers "unknown flag" or "unknown command" (exit code 2), and nothing is
-  published.
-- Until you can update, state privacy explicitly:
-  `qurl publish <target-url> --private`. The `--private` flag exists since
-  `qurl` 3.3.1. Then check that the answer has `"private": true`, and share
-  with an access link (§4). Tell the user that people can't ask for access
-  until `qurl` is updated.
-- If the CLI refuses `--private`, stop. Do not publish without it. Update,
-  or ask the user. One case with no update that you can run yourself is
-  Windows, where the update is a manual download. Never choose public on
-  your own.
-
-Other signs of an old CLI: the publish output has no `Access:` line,
-`publish` rejects `http://127.0.0.1…` with "only HTTPS URLs are allowed", or
-`publish` asks you to log in first.
+Check `command -v qurl` and `qurl --version`. If the shell cannot find
+`qurl`, check for an existing `~/.local/bin/qurl`. Opening and legacy
+approval require 3.4.1 or later. Publishing requires 4.0.0 or later.
+Check that `qurl access --help` and `qurl preview set --help` succeed
+and that `qurl publish --help` lists `--name`. Private policies also
+require `--access`. These command checks apply before publishing. Never fall back to public access. Before 3.4.1,
+publishing without a flag makes the resource public.
 
 ### Identity: nothing to do
 
@@ -532,11 +467,9 @@ How to offer it:
 - Ask first, in one sentence: "I can link this machine to a free LayerV
   account. That raises the limits and lets you recover your resources on
   another computer. It opens your browser for you to sign in. Shall I?"
-- Before setup, check `qurl --version`. If it is 3.6.0 or earlier, update
-  with the install steps above. Those releases do not offer all sign-in
-  methods and can ask email-code users for a password they never set.
-  Check again after updating. If it is still 3.6.0 or earlier, do not run
-  setup; explain that a newer CLI is required.
+- Before setup, check `qurl --version`. If it is 3.6.0 or earlier, stop
+  and refer the user to the README (§2). Those releases can ask email-code
+  users for a password they never set.
 - Run `qurl account setup` only after the user agrees. When you can run
   commands, run it yourself; never suggest the user run it, even for recovery.
   It opens their browser
@@ -593,7 +526,7 @@ so check afterwards with `qurl grants <CRID> -o json`.
 | "this target is already published as public" (exit code 7), after `--allow-requests` or `--private` | The same. Nothing was changed. | The same. |
 | "this target is already published as private" (exit code 7), after `--public` | The resource is private and stays private. | Ask the user. Public needs a delete and a new CRID. |
 | "a public name is required" (exit 2) | The command ran without a terminal and no public name was supplied. | Retry the same target with `--name "App preview"`, using a short public app name with no secrets or client details. |
-| "unknown flag" for `--name`, `--allow-requests` or `--public` (exit code 2) | The CLI is older than this guide needs. Nothing was published. | Update (§2). |
+| "unknown flag" for `--name`, `--allow-requests` or `--public` (exit code 2) | The CLI is older than this guide needs. Nothing was published. | Follow §2. |
 | The session "can't reach a systemd user manager" (exit code 3) | You are in a container with no background service manager. The resource was created and left off (see the row below). | Run the `--foreground` block under "A local app" below: it serves the same resource, with the same CRID. |
 | "restrict share daemon socket: chmod …/daemon.sock: invalid argument" | qurl's state is on a folder shared from the host, such as a Docker Desktop bind mount on macOS, which cannot set a socket's mode. `--foreground` does not avoid it. The resource was created and left off (next row). | Set `QURL_CONNECTOR_RUNTIME_DIR` to a directory inside the container, such as `/tmp/qurl-run`, for every qurl command, then run the same publish again: it reuses the same CRID. Or put all state on a container volume with `QURL_CONNECTOR_STATE_DIR`. |
 | A publish that fails while starting the daemon or waiting to serve (the error names a systemd user manager, an HTTP proxy, the daemon, its socket, or serving) | publish creates the resource before it starts serving, and on a failure turns sharing off without deleting it. It is in `qurl list --status active`. A failure before that (an app that isn't running, an unsafe directory, a bad flag) creates nothing. | Fix the cause and publish again with the same state: same CRID. Or delete it: match `target_url` in `qurl list --status active -o json`, then `qurl delete <CRID> --yes`. Do this before that state is thrown away: nothing else can delete it. |
@@ -1143,7 +1076,7 @@ qurl delete  <CRID> --yes                # PERMANENT: see below
 | 0 | success | Continue. |
 | 1 | general / not available in this build | Read stderr. Check `qurl --version`. For an access command, see §4. |
 | 2 | usage: bad flags, args, or missing `--yes` | Fix the command. Don't retry unchanged. An unknown flag can mean an old CLI (§2). |
-| 3 | configuration: bad settings/profile, CRID needs a newer CLI, or wrong supervision/state mode | Update the CLI or fix config. For a private deployment, check `QURL_DEPLOYMENT`. |
+| 3 | configuration: bad settings/profile, CRID needs a newer CLI, or wrong supervision/state mode | Ask the user to update the CLI or fix config. For a private deployment, check `QURL_DEPLOYMENT`. |
 | 4 | authentication: this machine's identity was rejected | Report it to the user. Don't delete or edit the state directory. |
 | 5 | not found / retired | A wrong CRID, a deleted resource, **or a resource that is not open to this machine.** Also a code or a device id with no pending request, and a device id that is not on the list of approved people. Don't loop. |
 | 6 | permission: not allowed for this identity | Report it to the user. |
@@ -1175,13 +1108,13 @@ Never use a public share to work around a failed prompt.
 | Downloaded file is an HTML page titled "qURL - Private Links That Expire" | You fetched an access link over plain HTTP. Use `qurl get --file` or `EnterPortal`. |
 | `publish` hangs or fails with "local app cannot be reached" | Start the app first. Check that `curl` works on the **same** URL. Use `127.0.0.1` rather than `0.0.0.0`. |
 | A person sees "Blocked request. This host … is not allowed", or a Next.js app whose changes never appear for them | The dev server refused the `qurl.site` hostname. Add the entry from "A local app" in §3 (ask the user first), then reload. |
-| The publish output has no `Access:` line, or `--allow-requests` is an unknown flag | The CLI is older than this guide needs. Update it (§2). |
+| The publish output has no `Access:` line, or `--allow-requests` is an unknown flag | The CLI is older than this guide needs. Follow §2. |
 | The publish output says `Access: public` and you did not pass `--public` | This address was published as public before. Tell the user. See "When publish answers something else" in §3. |
 | A person sees “Open this link in Safari or Chrome to verify it’s you” | They select **Email me a link** if the preview card offers it; otherwise, they open the same address in Safari or Chrome. |
 | A person says the page answers "That name cannot be used" | They type another name: a name cannot contain "LayerV", "qURL", or "verified". |
 | A person was approved and can't open it | They open the same address, select **Open** or **I already have access**, then follow the prompt with the same sign-in they used to ask for access. Check `qurl grants <CRID>` for their device id, and `qurl status <CRID>` for `serving`. |
 | Share shows `retrying` / `platform_denied` in `inspect` | Check `failure_code` in `qurl inspect <CRID> -o json`. Restart that one share. Other shares aren't affected. |
-| "needs its qURL platform assignment refreshed" | Update the CLI. Current versions refresh automatically. |
+| "needs its qURL platform assignment refreshed" | Ask the user to update the CLI. Current versions refresh automatically. |
 | Identity conflict when publishing after a delete | Run `qurl delete <old CRID> --yes` again, or publish with a different `--id`. |
 | "Other users can write to <dir> (mode 0777), so qURL can't safely keep its files under it", or `directory component … has unsafe mode 0775` (any mode with group/other write; exit code 3) | A directory above qurl's state is writable by others. If it's `~/.local` or inside it, run `chmod go-w` on it, tell the user, and retry. For any other directory (your home directory, a shared folder), show the user the command and ask first. In a container whose home must stay that way, set `QURL_CONNECTOR_STATE_DIR` to a directory with no such parent, such as `/tmp/qurl-state`: a directory inside that home is refused too. |
 | `runtime supervision is "native", not "external"` (exit code 3) | `--supervision external` is only for an app that runs `qurl daemon run` itself and seals its own state (`LAYERV_KEY_PROVIDER=local-key`, key on `LAYERV_LOCAL_KEY_FD`). Ordinary use, a container included, is native: drop the flag. Never switch the mode of an existing state directory. |
@@ -1190,7 +1123,7 @@ Never use a public share to work around a failed prompt.
 | `publish` says the session "can't reach a systemd user manager" (older releases mention `systemctl`) | You're in a container or sandbox without systemd. Use `--foreground` as a background job (see §3). The share lasts as long as that process runs. |
 | `https://qurl.link/<CRID>` says "not found", or shows no "Request access" | The CRID may be mistyped, or the resource may be removed, or it is private and takes no requests. A public resource that was published before opening by CRID was turned on does not open this way either. The owner checks `qurl grants <CRID>`, turns on access requests with `qurl requests <CRID> --on`, or shares an access link (§4). |
 | `resolve` is an unknown command | It was renamed. Use `qurl share`. |
-| `publish` says "Name Required (HTTP 400)" and `qurl publish --help` has no `--name` | The CLI is older than 4.0.0. Update it (§2), then check `command -v qurl` and `qurl --version`: an older copy earlier on `PATH` keeps answering. |
+| `publish` says "Name Required (HTTP 400)" and `qurl publish --help` has no `--name` | The CLI is older than 4.0.0. Follow §2, then check `command -v qurl` and `qurl --version`: an older copy earlier on `PATH` keeps answering. |
 | `publish` says "a native share daemon is running at another or not-yet-ready socket" | Another qurl install or state folder (another `HOME`, `XDG_STATE_HOME` or `QURL_CONNECTOR_STATE_DIR`) owns this user's one background service. Run qurl from that same install and environment. Never start a second state folder to test; use `--foreground` instead. |
 | `qurl share` says "Resource Not Found (HTTP 404)" right after `publish` worked | If you published with `--access` (`invite_only`, `review` or another policy), `share` makes no links for that resource, even for you: use `qurl access invite` or `qurl access approve`, or ask the user before publishing again without `--access`. Otherwise `share` ran as another identity. Compare the `Owner` line of `qurl whoami` where you published and where you shared. If they match, tell the user and stop: do not publish again under a new identity. |
 | `qurl share` says "Creation Failed (HTTP 500)" | A scheduled link for a resource published with `--access` fails this way; see the 404 row. Otherwise: no request ID is printed. Note the UTC time, retry once, and if it fails again, tell the user to send support@layerv.ai the CRID, that time and `qurl --version`, never a link. |
