@@ -251,7 +251,9 @@ they're trying to do, then explain in plain words as you go.
 - **Share a file on this computer** ("send report.pdf", "let them download
   this"): read the bundled
   [file-sharing procedure](references/share-a-file-from-the-terminal.md) in full.
-  It serves only that file on 127.0.0.1, publishes it private, and makes the
+  Require an existing server that serves only that file on 127.0.0.1.
+  If you cannot verify this, stop. Do not download or start a file server.
+  Publish the verified address privately and make the
   link the user asked for: a scheduled reusable link when several people
   should download without approval until a set time, a one-time link for one
   person (§4). Give the user the `qurl` value only.
