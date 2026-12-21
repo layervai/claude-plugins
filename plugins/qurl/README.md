@@ -125,7 +125,9 @@ that app. You install the CLI yourself. The computer and app must stay running w
 A cloud session cannot reach an app on your computer through this plugin alone.
 
 The plugin bundles the main skill, private policy reference and file guide.
-The file guide uses a separate Python server script for local file sharing. Updates to those instructions arrive through plugin releases; the installed
+For file sharing, you must already have a server that serves only the
+selected file on 127.0.0.1. The plugin does not start a file server.
+Updates to those instructions arrive through plugin releases; the installed
 plugin does not download behavioral instructions at runtime. CLI setup
 downloads the official installer from `raw.githubusercontent.com/layervai/`
 and release binaries and checksums from `github.com/layervai/qurl-integrations`.

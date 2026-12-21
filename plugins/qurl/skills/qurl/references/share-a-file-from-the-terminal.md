@@ -1,6 +1,6 @@
 # Share a file from the terminal with a private link
 
-> Serve one local file on 127.0.0.1, publish it with qURL, and send the link that fits: reusable until a set time, or one opening. No account, no upload.
+> Share one file from an existing loopback server with a time-limited or one-time link.
 
 Source: https://layerv.ai/guides/share-a-file-from-the-terminal/
 
@@ -8,10 +8,9 @@ This procedure is bundled with the qURL plugin. Read SKILL.md and its private
 policy reference first. Their access, approval, installation and cleanup rules
 apply to every command here. Use a reusable link only when the user requested
 it. Never change an existing access policy or publish a replacement to work
-around an error without the user's approval. The Python download below is an
-executable file server, not an instruction update; read its complete source
-before running it and use the tool's approval rules. Stop if it serves more
-than the selected file or binds beyond 127.0.0.1.
+around an error without the user's approval. Use only a server the user
+already runs. Do not download, create or start a file server. Stop if you
+cannot confirm that it serves only the selected file on 127.0.0.1.
 
 ---
 
@@ -31,22 +30,18 @@ Copies a prompt for any agent that runs commands.
 
 - The qURL CLI 4.3.0 or later
 - A bash or zsh shell on macOS or Linux
-- Python 3, for the one-file server
+- A running HTTP server that serves only the selected file on 127.0.0.1
+- Python 3 for the optional schedule calculation
 - The file, on the machine where you run qurl
 
 Content updated November 23, 2026.
 
 ## Two people, ten minutes, no approval
 
-1. ### Serve the file  
-In its own terminal; leave it running.  
-```  
-curl -fsSLO https://layerv.ai/tools/serve-one-file.py &&
-python3 serve-one-file.py 'report.pdf' 8808
-```  
-[Read serve-one-file.py →](https://layerv.ai/tools/serve-one-file.py)
+1. ### Verify the file
+Complete checks 1–4 below before publishing. Stop if the user has no suitable server.
 2. ### Publish it  
-In a second terminal. It prints the CRID.  
+Use the verified address. The command prints the CRID.
 ```  
 qurl publish http://127.0.0.1:8808 --name "report.pdf"
 ```
@@ -69,7 +64,7 @@ __Choose the link before you publish__
 
 ## Steps
 
-Serve just that file on 127.0.0.1 with the short Python server below, publish it with `qurl publish`, then make the link that matches who should get it: a reusable link for a set time, or one that opens once. Recipients need only a browser, and nothing is uploaded. Keep your computer awake and the server running until the link expires.
+Verify the existing single-file server, publish its loopback address with `qurl publish`, then make the link that matches who should get it: a reusable link for a set time, or one that opens once. Recipients need only a browser, and nothing is uploaded. Keep your computer awake and the server running until the link expires.
 
 1. ### Confirm the prerequisite
 Use an existing qURL CLI. If it is missing or too old, stop and refer the user to the plugin README. Never install or upgrade it.
@@ -83,16 +78,10 @@ qurl share --help | grep -e --one-time-use
 ```
 
 **Check:** qurl --version prints 4.3.0 or later, and the last command prints the --one-time-use line of the help. If command -v prints an unexpected path, an older qurl comes first on your PATH.
-3. ### Serve only that file, in its own terminal  
-qurl shares an HTTP address, not a path on disk, so the file needs a server. Run these in the folder that holds the file; the first line downloads a short Python script, which you can read before you start it. It listens on 127.0.0.1 only, so nothing on your network can reach it, and answers with the file at / and /report.pdf, under its own name. Every other path is a 404, including the files beside it and dotfiles. It reads the file on every request: to send a fixed version of a file you are still editing, copy it and serve the copy. Leave it running until you stop sharing; Ctrl+C stops it.  
-[Read serve-one-file.py →](https://layerv.ai/tools/serve-one-file.py)  
-```  
-curl -fsSLO https://layerv.ai/tools/serve-one-file.py &&
-python3 serve-one-file.py 'report.pdf' 8808
-```  
-Serving only report.pdf at http://127.0.0.1:8808/ (Ctrl+C stops it)
+3. ### Verify the existing server
+Confirm from the server configuration that it binds only to 127.0.0.1 and serves only the requested file. Stop if you cannot verify this. Never publish a directory. These examples use port 8808 and report.pdf. Use the actual verified port and filename throughout.
 4. ### Check that it serves the file and nothing beside it  
-In a second terminal. The first line shows the name the download is saved under; any other path should answer 404.  
+Check the download name and a missing path. A single 404 alone cannot prove that other files are inaccessible.
 ```  
 curl -sI http://127.0.0.1:8808/ | grep -i content-disposition
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8808/some-other-file   # 404
@@ -163,7 +152,7 @@ qurl share <CRID> --ttl 10m -o json
 8. ### Send the link  
 Send the "qurl" value, and nothing else from the output. The CRID is not a way in for anyone but you. Keep the computer awake and the file server running until the link expires.
 9. ### Stop sharing  
-Ctrl+C in the server’s terminal makes the file unreachable at once, even through a link that has not expired. `qurl stop` stops qURL serving it until `qurl start`; `qurl delete` retires the resource and every link to it, and frees one of your shares. Without an account you can keep up to 3 active resources, with links that last up to 24 hours.  
+`qurl stop` stops qURL serving it until `qurl start`; `qurl delete` retires the resource and every link to it, and frees one of your shares. Without an account you can keep up to 3 active resources, with links that last up to 24 hours.
 ```  
 qurl stop <CRID>          # pause; qurl start <CRID> resumes
 qurl delete <CRID> --yes  # permanent
@@ -199,12 +188,12 @@ __More troubleshooting__
 | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | share says the times need “whole-second RFC 3339 timestamps with a future start and a later end” | The start had already passed when qurl checked it. Run both lines again together; the first one computes a fresh start.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | share answers “Resource Not Found (HTTP 404)” right after publish worked                         | Two causes. If the resource was published with --access (invite\_only, review or another policy), qurl share makes no links for it, even for you: use invitations or approvals, do not republish without --access unless the user approves that access change. Otherwise qurl share ran as another identity than qurl publish: another user, another HOME, or another state folder (XDG\_STATE\_HOME, QURL\_CONNECTOR\_STATE\_DIR). Run qurl whoami in both places and compare the Owner line, and run share where you published. If neither applies, email support@layerv.ai with the CRID, the UTC time and qurl --version. |
-| share says “This qURL Connector is stopped”                                                      | qURL is not serving the resource. Start the file server, run qurl start <CRID>, and check that qurl status <CRID> says serving. A scheduled link can still be made while the resource is stopped, so check the status before you send one.                                                                                                                                                                                                                                                                                                                                                            |
+| share says “This qURL Connector is stopped”                                                      | qURL is not serving the resource. Verify the existing single-file server first, then run qurl start <CRID>, and check that qurl status <CRID> says serving. A scheduled link can still be made while the resource is stopped, so check the status before you send one.                                                                                                                                                                                                                                                                                                                                                            |
 | publish says “a native share daemon is running at another or not-yet-ready socket”               | Each user has one qurl background service, and this usually means another qurl install or state folder started it. Run qurl from the same install and environment as that service. On macOS, launchctl print gui/$(id -u)/ai.layerv.qurl.share-daemon shows which program runs it. In a test environment, publish with --foreground instead: the share then lasts as long as that process runs.                                                                                                                                                                                                       |
 | share fails with “Creation Failed (HTTP 500)”                                                    | A scheduled link for a resource published with --access (invite\_only, review or another policy) fails this way: qurl share makes no links for such a resource. Use invitations or approvals. Do not republish without --access unless the user approves that access change. Otherwise, note the UTC time, since this error prints no request ID, and retry once; if it persists, email support@layerv.ai with the CRID, that time, qurl --version and the command you ran, never a link. A healthy connector shows only that qURL can reach the file server: the handoff is done when a recipient downloads the file.                   |
 | The recipient sees “Access starts later”                                                         | They opened a scheduled link before its start. Opening it again after the time on the page works; the early visit used nothing up.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | The recipient sees “Access link invalid”, failure code QURL-EXPIRED                              | The link has ended, or a one-time link was already used. Make a new link; you do not need to publish again. [Fix a one-time link that was already used →](https://layerv.ai/guides/one-time-link-already-used/)                                                                                                                                                                                                                                                                                                                                                                                       |
-| The server stops with “Address already in use”                                                   | Something else listens on port 8808\. Pass another port after the file name, for example python3 serve-one-file.py report.pdf 8809, and publish http://127.0.0.1:8809.                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| The selected port is in use | Stop. Ask the user for the correct address of their running single-file server. Verify it before publishing. |
 | publish says this Linux session “can’t reach a systemd user manager”                             | You are in a container or sandbox without a user service manager. Run qurl publish with --foreground; sharing lasts as long as that process runs. [Container and CI setup →](https://layerv.ai/guides/share-from-a-container-or-ci/)                                                                                                                                                                                                                                                                                                                                                                  |
 
 ## Frequently Asked Questions
@@ -219,11 +208,11 @@ The computer, the file server and qurl’s background service. The service recon
 
 Do later downloads get the file as it was, or as it is now? 
 
-As it is now: the server reads the file on every request. Do not edit the served file during a download; that can interrupt or corrupt the copy. To send a fixed version of a file you are still editing, copy it, for example cp report.pdf report-v1.pdf, and serve the copy.
+That depends on the server. For a fixed version, have the user serve a separate snapshot. Do not edit the served file during a download.
 
 Can I share a dotfile, such as .env.example? 
 
-Yes: pass its path to the server, which keeps the name, and the files beside it, .env included, stay at 404\. Anyone holding the link can read the file, so never share a real secrets file this way.
+Only if the existing server exposes that file alone. Never share real secrets. Stop if other files or a directory listing are accessible.
 
 Can a CI job or script fetch the file without a browser? 
 
@@ -243,7 +232,7 @@ Yes, with an invitation: A named recipient. Only the invited address can get in:
 
 ## Share a file with one person now
 
-Serve the file on 127.0.0.1, publish it, and make a link that opens once. Use the scheduled-link option above when several people need access. No account, no upload.
+Verify the existing single-file server on 127.0.0.1, publish its address, and make a link that opens once. Use the scheduled-link option above when several people need access. No account, no upload.
 
 [Or use the CLI →](https://layerv.ai/cli/)
 
